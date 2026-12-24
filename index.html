@@ -2,582 +2,671 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas ✨</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Christmas Village ✨</title>
   <style>
-    :root {
-      --bg-top: #071226;
-      --bg-mid: #102a49;
-      --bg-bottom: #1c3f60;
-      --gold: #ffd97d;
-      --warm: #ffbe55;
-      --red: #d64045;
-      --green: #1e5f44;
-      --snow: #f4f8ff;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
-      height: 100%;
       width: 100%;
-      overflow-x: hidden;
+      height: 100%;
+      overflow: hidden;
+      background: #060f1f;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Georgia, serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bottom) 100%);
-      color: var(--snow);
+      color: #f8fbff;
     }
 
-    body {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 100vh;
-    }
-
-    /* Snow & Sparkles Canvas */
-    #skyCanvas {
+    #canvas-container {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    /* Moon */
-    .moon {
-      position: fixed;
-      top: 42px;
-      right: 12%;
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #fff9db, #f4d37c 70%, #e0b34d 100%);
-      box-shadow: 0 0 40px rgba(255, 224, 130, 0.55), 0 0 90px rgba(255, 224, 130, 0.2);
       z-index: 1;
     }
 
-    /* Hero Greeting */
-    .hero {
-      position: relative;
-      z-index: 5;
+    /* Splash Overlay ("Open Your Village") */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       text-align: center;
-      padding: 58px 20px 10px;
-      max-width: 700px;
-      animation: fadeDown 1.1s ease forwards;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, rgba(16, 40, 74, 0.72), rgba(5, 12, 26, 0.92));
+      backdrop-filter: blur(8px);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    .splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
 
     .badge {
-      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffd97d;
+      border: 1px solid rgba(255, 217, 125, 0.4);
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 217, 125, 0.35);
-      color: var(--gold);
-      font-size: 0.8rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-      backdrop-filter: blur(6px);
+      margin-bottom: 16px;
+      background: rgba(255, 217, 125, 0.08);
     }
 
-    h1 {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(2.1rem, 6vw, 3.6rem);
-      font-weight: 700;
+    .splash h1 {
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 6vw, 3.4rem);
       line-height: 1.15;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
     }
 
-    .recipient {
+    .splash .recipient {
       display: block;
+      color: #ffd97d;
       margin-top: 8px;
-      color: var(--gold);
-      text-shadow: 0 0 22px rgba(255, 217, 125, 0.45);
+      text-shadow: 0 0 24px rgba(255, 217, 125, 0.45);
     }
 
-    .subtitle {
+    .splash p {
       margin-top: 14px;
-      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
-      color: rgba(244, 248, 255, 0.88);
+      max-width: 420px;
+      color: rgba(244, 248, 255, 0.85);
+      font-size: 1rem;
       line-height: 1.5;
     }
 
-    /* Gift Button */
-    .actions {
-      margin-top: 22px;
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      cursor: pointer;
-      border: none;
+    .open-btn {
+      margin-top: 28px;
+      padding: 15px 34px;
       border-radius: 999px;
-      padding: 12px 24px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .btn-gift {
-      background: linear-gradient(135deg, #e0474c, #b92b30);
-      color: #fff;
-      box-shadow: 0 8px 24px rgba(214, 64, 69, 0.42);
-    }
-
-    .btn-gift:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 12px 28px rgba(214, 64, 69, 0.55);
-    }
-
-    .btn-lights {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--gold);
-      border: 1px solid rgba(255, 217, 125, 0.4);
-      backdrop-filter: blur(6px);
-    }
-
-    .btn-lights:hover {
-      background: rgba(255, 255, 255, 0.2);
-      transform: translateY(-2px);
-    }
-
-    /* Interactive Village Scene */
-    .village-wrap {
-      position: relative;
-      width: 100%;
-      z-index: 4;
-      margin-top: auto;
-      padding-top: 20px;
-    }
-
-    .village-svg {
-      display: block;
-      width: 100%;
-      max-height: 46vh;
-      height: auto;
-    }
-
-    .house {
+      border: none;
       cursor: pointer;
-      transition: filter 0.2s ease;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #e0474c, #b52429);
+      box-shadow: 0 10px 30px rgba(214, 64, 69, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .window {
-      fill: #ffcf66;
-      filter: drop-shadow(0 0 8px rgba(255, 207, 102, 0.85));
-      transition: fill 0.25s ease, filter 0.25s ease;
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 36px rgba(214, 64, 69, 0.65);
     }
 
-    .house.lights-off .window {
-      fill: #243b55;
-      filter: none;
-    }
-
-    .string-light {
-      animation: twinkle 1.8s infinite alternate ease-in-out;
-    }
-    .string-light:nth-child(even) {
-      animation-delay: 0.7s;
-    }
-    .string-light:nth-child(3n) {
-      animation-delay: 1.2s;
-    }
-
-    @keyframes twinkle {
-      from { opacity: 0.45; }
-      to { opacity: 1; }
-    }
-
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-16px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Gift Modal Card */
-    .modal-backdrop {
+    /* Floating Top Greeting */
+    .top-banner {
       position: fixed;
-      inset: 0;
-      background: rgba(4, 10, 22, 0.72);
-      backdrop-filter: blur(6px);
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+      width: 92%;
+    }
+
+    .top-banner.visible {
+      opacity: 1;
+    }
+
+    .top-banner h2 {
+      font-family: Georgia, serif;
+      font-size: clamp(1.15rem, 3.8vw, 1.6rem);
+      color: #ffd97d;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+    }
+
+    .top-banner span {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.8);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Bottom 4-Option Interactive Bar */
+    .controls-bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 20;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(8, 20, 40, 0.72);
+      border: 1px solid rgba(255, 217, 125, 0.28);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.6s ease 0.3s;
+      max-width: 94vw;
     }
 
-    .modal-backdrop.open {
+    .controls-bar.visible {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .card {
-      background: linear-gradient(160deg, #132c4c 0%, #0b1b30 100%);
-      border: 1px solid rgba(255, 217, 125, 0.45);
-      border-radius: 20px;
-      padding: 32px 26px;
-      max-width: 440px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      transform: scale(0.92);
-      transition: transform 0.25s ease;
-    }
-
-    .modal-backdrop.open .card {
-      transform: scale(1);
-    }
-
-    .card-emoji {
-      font-size: 2.8rem;
-      margin-bottom: 10px;
-    }
-
-    .card h2 {
-      font-family: Georgia, serif;
-      color: var(--gold);
-      margin-bottom: 12px;
-      font-size: 1.65rem;
-    }
-
-    .card p {
-      font-size: 1rem;
-      line-height: 1.6;
-      color: rgba(244, 248, 255, 0.92);
-      margin-bottom: 20px;
-    }
-
-    .share-box {
-      position: relative;
-      z-index: 6;
-      width: 100%;
-      background: rgba(6, 16, 32, 0.85);
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 12px 16px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      font-size: 0.85rem;
-    }
-
-    .share-box input {
-      padding: 8px 12px;
+    .mode-btn {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: rgba(248, 251, 255, 0.82);
+      padding: 10px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      font-size: 0.88rem;
-      width: 190px;
-      outline: none;
-    }
-
-    .share-box input::placeholder {
-      color: rgba(255, 255, 255, 0.55);
-    }
-
-    .btn-copy {
-      padding: 8px 16px;
-      font-size: 0.85rem;
-      background: var(--gold);
-      color: #132238;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 70px;
-      left: 50%;
-      transform: translateX(-50%) translateY(10px);
-      background: rgba(255, 217, 125, 0.95);
-      color: #0b1b30;
-      padding: 8px 18px;
-      border-radius: 999px;
+      font-size: 0.9rem;
       font-weight: 600;
-      font-size: 0.86rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #ffd97d, #f0b429);
+      color: #0b1b30;
+      box-shadow: 0 4px 14px rgba(255, 217, 125, 0.35);
+    }
+
+    @media (max-width: 480px) {
+      .mode-btn {
+        padding: 9px 12px;
+        font-size: 0.82rem;
+      }
     }
   </style>
 </head>
 <body>
-  <canvas id="skyCanvas"></canvas>
-  <div class="moon" aria-hidden="true"></div>
+  <div id="canvas-container"></div>
 
-  <header class="hero">
-    <div class="badge">Season's Greetings • 2026</div>
+  <!-- Splash Screen -->
+  <div class="splash" id="splash">
+    <div class="badge">Merry Christmas 2026</div>
     <h1>
-      Merry Christmas,
-      <span class="recipient" id="recipient">Dear Friend</span>
+      A Magical Village For
+      <span class="recipient" id="splashName">Dear Friend</span>
     </h1>
-    <p class="subtitle">
-      Tap the glowing village houses to play with the lights, or open your surprise gift below!
-    </p>
-    <div class="actions">
-      <button class="btn btn-gift" id="openGiftBtn">🎁 Open Your Wish</button>
-      <button class="btn btn-lights" id="sparkleBtn">✨ Launch Sparkles</button>
-    </div>
-  </header>
-
-  <main class="village-wrap">
-    <svg class="village-svg" viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive snowy Christmas village">
-      <!-- Distant Hills -->
-      <path d="M0 300 Q220 200 480 280 T980 250 T1200 285 L1200 420 L0 420 Z" fill="#163554" />
-      <path d="M0 325 Q300 260 620 320 T1200 300 L1200 420 L0 420 Z" fill="#e6f0fa" />
-
-      <!-- Pine Trees -->
-      <g fill="#124232">
-        <polygon points="110,220 75,320 145,320" />
-        <polygon points="110,250 68,340 152,340" />
-        <polygon points="335,235 305,325 365,325" />
-        <polygon points="560,215 520,330 600,330" />
-        <polygon points="865,225 830,328 900,328" />
-        <polygon points="1095,215 1055,330 1135,330" />
-      </g>
-
-      <!-- String Lights Across Village -->
-      <path d="M180 250 Q420 295 660 245 T1030 245" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" />
-      <g>
-        <circle class="string-light" cx="240" cy="264" r="4" fill="#ffd97d" />
-        <circle class="string-light" cx="310" cy="274" r="4" fill="#ff6b6b" />
-        <circle class="string-light" cx="390" cy="278" r="4" fill="#7ae582" />
-        <circle class="string-light" cx="470" cy="274" r="4" fill="#ffd97d" />
-        <circle class="string-light" cx="550" cy="262" r="4" fill="#ff6b6b" />
-        <circle class="string-light" cx="720" cy="252" r="4" fill="#7ae582" />
-        <circle class="string-light" cx="800" cy="260" r="4" fill="#ffd97d" />
-        <circle class="string-light" cx="885" cy="262" r="4" fill="#ff6b6b" />
-        <circle class="string-light" cx="965" cy="254" r="4" fill="#ffd97d" />
-      </g>
-
-      <!-- House 1 -->
-      <g class="house" data-house="1">
-        <rect x="170" y="255" width="120" height="90" rx="4" fill="#5e2a2a" />
-        <polygon points="155,260 230,198 305,260" fill="#2d1919" />
-        <path d="M155 260 L230 198 L305 260" fill="none" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="216" y="302" width="28" height="43" rx="3" fill="#3a1c1c" />
-        <rect class="window" x="186" y="275" width="22" height="22" rx="2" />
-        <rect class="window" x="252" y="275" width="22" height="22" rx="2" />
-      </g>
-
-      <!-- House 2 (Center Tall Cottage) -->
-      <g class="house" data-house="2">
-        <rect x="410" y="232" width="135" height="118" rx="4" fill="#2c4966" />
-        <polygon points="392,238 478,165 562,238" fill="#1b2d40" />
-        <path d="M392 238 L478 165 L562 238" fill="none" stroke="#f4f8ff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="462" y="298" width="32" height="52" rx="3" fill="#1f2d3a" />
-        <rect class="window" x="428" y="255" width="24" height="24" rx="2" />
-        <rect class="window" x="502" y="255" width="24" height="24" rx="2" />
-        <circle class="window" cx="478" cy="216" r="11" />
-      </g>
-
-      <!-- House 3 (Green Lodge) -->
-      <g class="house" data-house="3">
-        <rect x="645" y="248" width="145" height="102" rx="4" fill="#1f4d3f" />
-        <polygon points="628,254 718,185 806,254" fill="#14332a" />
-        <path d="M628 254 L718 185 L806 254" fill="none" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="702" y="302" width="30" height="48" rx="3" fill="#3a251c" />
-        <rect class="window" x="665" y="268" width="26" height="22" rx="2" />
-        <rect class="window" x="742" y="268" width="26" height="22" rx="2" />
-      </g>
-
-      <!-- House 4 (Small Cozy Cabin) -->
-      <g class="house" data-house="4">
-        <rect x="920" y="262" width="118" height="86" rx="4" fill="#6b3e26" />
-        <polygon points="905,268 979,210 1052,268" fill="#3b2214" />
-        <path d="M905 268 L979 210 L1052 268" fill="none" stroke="#f4f8ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
-        <rect x="965" y="306" width="28" height="42" rx="3" fill="#2e180c" />
-        <rect class="window" x="935" y="278" width="22" height="22" rx="2" />
-        <rect class="window" x="1000" y="278" width="22" height="22" rx="2" />
-      </g>
-
-      <!-- Foreground Snow Bank -->
-      <path d="M0 342 Q260 322 520 345 T1200 335 L1200 420 L0 420 Z" fill="#f7fbff" />
-    </svg>
-  </main>
-
-  <!-- Share / Personalize Bar -->
-  <footer class="share-box">
-    <span>Make a link for a friend:</span>
-    <input type="text" id="nameInput" placeholder="e.g. Rohan and Neha" />
-    <button class="btn btn-copy" id="copyBtn">Copy Custom Link</button>
-  </footer>
-
-  <!-- Wish Modal -->
-  <div class="modal-backdrop" id="wishModal" aria-hidden="true">
-    <div class="card">
-      <div class="card-emoji">🎄✨</div>
-      <h2>Warmest Wishes!</h2>
-      <p id="modalMessage">
-        May your home be filled with laughter, warm lights, and unforgettable moments this Christmas and throughout the coming year!
-      </p>
-      <button class="btn btn-gift" id="closeModalBtn">Close Card</button>
-    </div>
+    <p>Step inside a snowy 3D winter village—explore the houses, ride the festive train, or fly with Santa across the night sky.</p>
+    <button class="open-btn" id="openVillageBtn">Open Your Village ✨</button>
   </div>
 
-  <div class="toast" id="toast">Link copied!</div>
+  <!-- Floating Banner -->
+  <div class="top-banner" id="topBanner">
+    <h2 id="bannerTitle">Merry Christmas, Dear Friend</h2>
+    <span id="modeHint">Drag to look around • Pinch or scroll to zoom</span>
+  </div>
 
-  <script>
-    // 1. Read name from URL hash (e.g. #Nishant%20and%20Pooja)
-    function applyRecipientFromHash() {
-      const rawHash = window.location.hash.slice(1).trim();
-      const name = rawHash ? decodeURIComponent(rawHash) : "Dear Friend";
-      document.getElementById("recipient").textContent = name;
-      document.getElementById("modalMessage").textContent =
-        `Wishing you, ${name}, a magical Christmas filled with cozy lights, laughter, and great memories heading into 2027!`;
-      document.title = `Merry Christmas, ${name}!`;
+  <!-- Bottom 4 Interactive Modes -->
+  <nav class="controls-bar" id="controlsBar" aria-label="Village camera modes">
+    <button class="mode-btn active" data-mode="look">👀 Look</button>
+    <button class="mode-btn" data-mode="walk">🚶 Walk</button>
+    <button class="mode-btn" data-mode="train">🚂 Train</button>
+    <button class="mode-btn" data-mode="santa">🎅 Santa</button>
+  </nav>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    // 1. Personalization from URL Hash (#Nishant%20and%20Pooja)
+    function applyName() {
+      const raw = window.location.hash.slice(1).trim();
+      const name = raw ? decodeURIComponent(raw) : "Dear Friend";
+      document.getElementById("splashName").textContent = name;
+      document.getElementById("bannerTitle").textContent = `Merry Christmas, ${name}`;
+      document.title = `Merry Christmas, ${name} ✨`;
+    }
+    applyName();
+    window.addEventListener("hashchange", applyName);
+
+    // 2. Scene, Camera, Renderer
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#071426");
+    scene.fog = new THREE.FogExp2("#0a1c36", 0.014);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+    camera.position.set(0, 14, 28);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxPolarAngle = Math.PI / 2 - 0.06;
+    controls.minDistance = 6;
+    controls.maxDistance = 48;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.65;
+
+    // 3. Lighting
+    const hemiLight = new THREE.HemisphereLight("#b8d8ff", "#1a2b44", 0.65);
+    scene.add(hemiLight);
+
+    const moonLight = new THREE.DirectionalLight("#fff2d6", 0.9);
+    moonLight.position.set(22, 30, -18);
+    moonLight.castShadow = true;
+    moonLight.shadow.mapSize.width = 1024;
+    moonLight.shadow.mapSize.height = 1024;
+    scene.add(moonLight);
+
+    // Moon Sphere
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(3.2, 24, 24),
+      new THREE.MeshBasicMaterial({ color: "#fff3cc" })
+    );
+    moon.position.set(28, 30, -45);
+    scene.add(moon);
+
+    // 4. Snowy Ground
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(65, 64),
+      new THREE.MeshStandardMaterial({ color: "#e6f0fa", roughness: 0.92 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // Frozen Pond
+    const pond = new THREE.Mesh(
+      new THREE.CircleGeometry(5.5, 32),
+      new THREE.MeshStandardMaterial({ color: "#7ec4e8", roughness: 0.15, metalness: 0.3 })
+    );
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(-7.5, 0.03, 5);
+    scene.add(pond);
+
+    // 5. Starry Sky
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 600;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 70 + Math.random() * 50;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.45;
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.cos(phi) + 8;
+      starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.45 })));
+
+    // 6. Central Giant Christmas Tree
+    function createGiantTree() {
+      const group = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.45, 0.65, 2.2, 8),
+        new THREE.MeshStandardMaterial({ color: "#4a2e1b" })
+      );
+      trunk.position.y = 1.1;
+      group.add(trunk);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: "#125236", roughness: 0.8 });
+      const tiers = [
+        { r: 3.4, h: 3.8, y: 3.2 },
+        { r: 2.6, h: 3.2, y: 5.4 },
+        { r: 1.8, h: 2.8, y: 7.4 },
+        { r: 1.0, h: 2.0, y: 9.0 }
+      ];
+      tiers.forEach((t) => {
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 10), leafMat);
+        cone.position.y = t.y;
+        cone.castShadow = true;
+        group.add(cone);
+      });
+
+      // Glowing Ornaments
+      const orbColors = ["#ffd97d", "#ff595e", "#7ae582", "#ffffff"];
+      for (let i = 0; i < 28; i++) {
+        const y = 2.4 + Math.random() * 6.8;
+        const maxR = Math.max(0.4, (9.8 - y) * 0.38);
+        const angle = Math.random() * Math.PI * 2;
+        const orb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.18, 8, 8),
+          new THREE.MeshBasicMaterial({ color: orbColors[i % orbColors.length] })
+        );
+        orb.position.set(Math.cos(angle) * maxR, y, Math.sin(angle) * maxR);
+        group.add(orb);
+      }
+
+      // Golden Star
+      const star = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.65, 0),
+        new THREE.MeshBasicMaterial({ color: "#ffe066" })
+      );
+      star.position.y = 10.4;
+      group.add(star);
+
+      const treeLight = new THREE.PointLight("#ffd27d", 1.8, 18);
+      treeLight.position.set(0, 6, 0);
+      group.add(treeLight);
+
+      return group;
+    }
+    scene.add(createGiantTree());
+
+    // 7. Cozy Village Houses
+    const houseConfigs = [
+      { x: 7.5, z: -4, rot: -0.7, color: "#7a2e2e", scale: 1.05 },
+      { x: -7, z: -5.5, rot: 0.65, color: "#2d4f6b", scale: 1.0 },
+      { x: 6.5, z: 6.5, rot: -2.2, color: "#215743", scale: 0.95 },
+      { x: 0, z: -9.5, rot: 0, color: "#6b4226", scale: 1.1 },
+      { x: -10.5, z: -1, rot: 1.4, color: "#5e334c", scale: 0.9 },
+      { x: 11, z: 1.5, rot: -1.6, color: "#3b4d6b", scale: 0.92 }
+    ];
+
+    function createHouse(color) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 2.4, 2.8),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
+      );
+      body.position.y = 1.2;
+      body.castShadow = true;
+      g.add(body);
+
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.65, 1.9, 4),
+        new THREE.MeshStandardMaterial({ color: "#f4f8ff", roughness: 0.95 })
+      );
+      roof.position.y = 3.25;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      g.add(roof);
+
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65, 1.2, 0.1),
+        new THREE.MeshStandardMaterial({ color: "#3a2114" })
+      );
+      door.position.set(0, 0.6, 1.42);
+      g.add(door);
+
+      const winMat = new THREE.MeshBasicMaterial({ color: "#ffcf66" });
+      [-0.95, 0.95].forEach((wx) => {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.12), winMat);
+        win.position.set(wx, 1.4, 1.4);
+        g.add(win);
+      });
+
+      const lamp = new THREE.PointLight("#ffbf5e", 0.9, 9);
+      lamp.position.set(0, 1.5, 2.2);
+      g.add(lamp);
+
+      return g;
     }
 
-    applyRecipientFromHash();
-    window.addEventListener("hashchange", applyRecipientFromHash);
-
-    // 2. Canvas Snowfall + Interactive Sparkles
-    const canvas = document.getElementById("skyCanvas");
-    const ctx = canvas.getContext("2d");
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    window.addEventListener("resize", () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+    houseConfigs.forEach((cfg) => {
+      const h = createHouse(cfg.color);
+      h.position.set(cfg.x, 0, cfg.z);
+      h.rotation.y = cfg.rot;
+      h.scale.setScalar(cfg.scale);
+      scene.add(h);
     });
 
-    const snowflakes = Array.from({ length: 90 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 2.8 + 1,
-      speedY: Math.random() * 1.1 + 0.4,
-      speedX: Math.random() * 0.5 - 0.25,
-      opacity: Math.random() * 0.65 + 0.3
-    }));
+    // 8. Surrounding Pine Trees
+    function addPine(x, z, s = 1) {
+      const p = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18, 0.25, 0.8, 6),
+        new THREE.MeshStandardMaterial({ color: "#4a2e1b" })
+      );
+      trunk.position.y = 0.4;
+      p.add(trunk);
 
-    const sparkles = [];
+      const foliage = new THREE.Mesh(
+        new THREE.ConeGeometry(1.1, 2.8, 7),
+        new THREE.MeshStandardMaterial({ color: "#144734" })
+      );
+      foliage.position.y = 1.9;
+      foliage.castShadow = true;
+      p.add(foliage);
 
-    function burstSparkles(x, y, count = 28) {
-      const colors = ["#ffd97d", "#ff6b6b", "#7ae582", "#ffffff", "#ffbe55"];
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4.5 + 1.5;
-        sparkles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          life: 1,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          size: Math.random() * 3.5 + 2
-        });
-      }
+      const cap = new THREE.Mesh(
+        new THREE.ConeGeometry(0.58, 1.1, 7),
+        new THREE.MeshStandardMaterial({ color: "#eef5fc" })
+      );
+      cap.position.y = 2.85;
+      p.add(cap);
+
+      p.position.set(x, 0, z);
+      p.scale.setScalar(s);
+      scene.add(p);
     }
 
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
+    for (let i = 0; i < 34; i++) {
+      const angle = (i / 34) * Math.PI * 2 + Math.random() * 0.15;
+      const dist = 17.5 + Math.random() * 14;
+      addPine(Math.cos(angle) * dist, Math.sin(angle) * dist, 0.8 + Math.random() * 0.9);
+    }
 
-      // Draw Snow
-      for (const s of snowflakes) {
-        s.y += s.speedY;
-        s.x += s.speedX;
-        if (s.y > height) { s.y = -5; s.x = Math.random() * width; }
-        if (s.x > width) s.x = 0;
-        if (s.x < 0) s.x = width;
+    // 9. Circular Train Track + Festive Train
+    const trackRadius = 14.5;
+    const track = new THREE.Mesh(
+      new THREE.TorusGeometry(trackRadius, 0.12, 8, 96),
+      new THREE.MeshStandardMaterial({ color: "#6c7a89", metalness: 0.7, roughness: 0.3 })
+    );
+    track.rotation.x = Math.PI / 2;
+    track.position.y = 0.08;
+    scene.add(track);
 
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${s.opacity})`;
-        ctx.fill();
-      }
+    const trainGroup = new THREE.Group();
+    const loco = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 1.1, 2.2),
+      new THREE.MeshStandardMaterial({ color: "#c92a2a" })
+    );
+    loco.position.y = 0.75;
+    trainGroup.add(loco);
 
-      // Draw Sparkles
-      for (let i = sparkles.length - 1; i >= 0; i--) {
-        const p = sparkles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.08;
-        p.life -= 0.02;
-        if (p.life <= 0) {
-          sparkles.splice(i, 1);
-          continue;
+    const chimney = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.2, 0.25, 0.7, 8),
+      new THREE.MeshStandardMaterial({ color: "#222" })
+    );
+    chimney.position.set(0, 1.55, 0.65);
+    trainGroup.add(chimney);
+
+    const headlight = new THREE.PointLight("#fff3b0", 1.5, 10);
+    headlight.position.set(0, 0.8, 1.5);
+    trainGroup.add(headlight);
+
+    const carriage1 = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.95, 1.8),
+      new THREE.MeshStandardMaterial({ color: "#1c5e3a" })
+    );
+    carriage1.position.set(0, 0.68, -2.35);
+    trainGroup.add(carriage1);
+
+    const carriage2 = new THREE.Mesh(
+      new THREE.BoxGeometry(1.1, 0.95, 1.8),
+      new THREE.MeshStandardMaterial({ color: "#e09f3e" })
+    );
+    carriage2.position.set(0, 0.68, -4.5);
+    trainGroup.add(carriage2);
+
+    scene.add(trainGroup);
+
+    // 10. Santa's Sleigh & Reindeer Flying Overhead
+    const santaGroup = new THREE.Group();
+    const sleigh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 0.9, 2.6),
+      new THREE.MeshStandardMaterial({ color: "#d62828", emissive: "#550c0c" })
+    );
+    santaGroup.add(sleigh);
+
+    const santaHat = new THREE.Mesh(
+      new THREE.ConeGeometry(0.45, 0.9, 8),
+      new THREE.MeshBasicMaterial({ color: "#ff4d4d" })
+    );
+    santaHat.position.set(0, 0.95, -0.3);
+    santaGroup.add(santaHat);
+
+    const deerMat = new THREE.MeshStandardMaterial({ color: "#8d5524" });
+    [2.6, 4.4].forEach((dz) => {
+      const deer = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.6, 1.1), deerMat);
+      deer.position.set(0, 0.1, dz);
+      santaGroup.add(deer);
+    });
+    const nose = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 8, 8),
+      new THREE.MeshBasicMaterial({ color: "#ff2a2a" })
+    );
+    nose.position.set(0, 0.25, 5.05);
+    santaGroup.add(nose);
+
+    const sleighLight = new THREE.PointLight("#ffe066", 1.8, 16);
+    sleighLight.position.set(0, 1, 0);
+    santaGroup.add(sleighLight);
+
+    scene.add(santaGroup);
+
+    // 11. Falling 3D Snow
+    const snowCount = 900;
+    const snowGeo = new THREE.BufferGeometry();
+    const snowPos = new Float32Array(snowCount * 3);
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 60;
+      snowPos[i * 3 + 1] = Math.random() * 35;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
+    }
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+    const snowPoints = new THREE.Points(
+      snowGeo,
+      new THREE.PointsMaterial({ color: "#ffffff", size: 0.22, transparent: true, opacity: 0.85 })
+    );
+    scene.add(snowPoints);
+
+    // 12. Mode Logic (Look, Walk, Train, Santa)
+    let currentMode = "look";
+    let villageOpened = false;
+    const modeHint = document.getElementById("modeHint");
+    const hints = {
+      look: "Drag to look around • Pinch or scroll to zoom",
+      walk: "Strolling through the snowy village path",
+      train: "Riding along with the Christmas Express",
+      santa: "Flying high with Santa over the village"
+    };
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        modeHint.textContent = hints[currentMode];
+
+        if (currentMode === "look") {
+          controls.enabled = true;
+          controls.autoRotate = true;
+          camera.position.set(0, 14, 28);
+          controls.target.set(0, 2.5, 0);
+        } else {
+          controls.enabled = false;
+          controls.autoRotate = false;
         }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.life;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      requestAnimationFrame(animate);
-    }
-    animate();
-
-    // 3. Interactive Houses
-    document.querySelectorAll(".house").forEach((house) => {
-      house.addEventListener("click", (e) => {
-        house.classList.toggle("lights-off");
-        burstSparkles(e.clientX, e.clientY, 18);
       });
     });
 
-    // 4. Buttons & Modal
-    const modal = document.getElementById("wishModal");
-    document.getElementById("openGiftBtn").addEventListener("click", () => {
-      modal.classList.add("open");
-      modal.setAttribute("aria-hidden", "false");
-      burstSparkles(window.innerWidth / 2, window.innerHeight / 2, 42);
+    // Open Village Button
+    document.getElementById("openVillageBtn").addEventListener("click", () => {
+      villageOpened = true;
+      document.getElementById("splash").classList.add("hidden");
+      document.getElementById("topBanner").classList.add("visible");
+      document.getElementById("controlsBar").classList.add("visible");
     });
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      modal.classList.remove("open");
-      modal.setAttribute("aria-hidden", "true");
+    // 13. Resize Handler
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
+    // 14. Animation Loop
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Snowfall
+      const pos = snowGeo.attributes.position.array;
+      for (let i = 0; i < snowCount; i++) {
+        pos[i * 3 + 1] -= 0.045;
+        pos[i * 3] += Math.sin(t + i) * 0.008;
+        if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 35;
       }
-    });
+      snowGeo.attributes.position.needsUpdate = true;
 
-    document.getElementById("sparkleBtn").addEventListener("click", () => {
-      burstSparkles(width * (0.25 + Math.random() * 0.5), height * (0.25 + Math.random() * 0.3), 36);
-    });
+      // Move Train around track
+      const trainAngle = t * 0.25;
+      trainGroup.position.set(Math.cos(trainAngle) * trackRadius, 0, Math.sin(trainAngle) * trackRadius);
+      trainGroup.rotation.y = -trainAngle;
 
-    // 5. Custom Link Generator
-    const toast = document.getElementById("toast");
-    document.getElementById("copyBtn").addEventListener("click", async () => {
-      const val = document.getElementById("nameInput").value.trim();
-      const base = window.location.origin + window.location.pathname;
-      const customUrl = val ? `${base}#${encodeURIComponent(val)}` : base;
+      // Move Santa in sky
+      const santaAngle = -t * 0.22;
+      const santaR = 16;
+      const santaY = 12.5 + Math.sin(t * 0.9) * 1.6;
+      santaGroup.position.set(Math.cos(santaAngle) * santaR, santaY, Math.sin(santaAngle) * santaR);
+      santaGroup.rotation.y = -santaAngle;
+      santaGroup.rotation.z = Math.sin(t * 1.5) * 0.06;
 
-      try {
-        await navigator.clipboard.writeText(customUrl);
-        toast.textContent = "Custom link copied!";
-      } catch {
-        toast.textContent = customUrl;
+      // Camera Modes
+      if (villageOpened) {
+        if (currentMode === "look") {
+          controls.update();
+        } else if (currentMode === "walk") {
+          const walkA = t * 0.16;
+          camera.position.set(Math.cos(walkA) * 5.8, 1.9 + Math.sin(t * 3.5) * 0.08, Math.sin(walkA) * 5.8);
+          camera.lookAt(Math.cos(walkA + 0.6) * 10, 2.2, Math.sin(walkA + 0.6) * 10);
+        } else if (currentMode === "train") {
+          const camA = trainAngle - 0.34;
+          camera.position.set(Math.cos(camA) * (trackRadius + 4.5), 3.6, Math.sin(camA) * (trackRadius + 4.5));
+          camera.lookAt(trainGroup.position.x, 1.2, trainGroup.position.z);
+        } else if (currentMode === "santa") {
+          const sCamA = santaAngle - 0.38;
+          camera.position.set(Math.cos(sCamA) * (santaR + 6), santaY + 2.6, Math.sin(sCamA) * (santaR + 6));
+          camera.lookAt(santaGroup.position.x, santaGroup.position.y - 0.4, santaGroup.position.z);
+        }
+      } else {
+        controls.update();
       }
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2200);
-    });
+
+      renderer.render(scene, camera);
+    }
+    animate();
   </script>
 </body>
 </html>
