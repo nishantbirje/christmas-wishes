@@ -156,37 +156,20 @@
       background: #fdf3dc;
       color: #24193d;
     }
-
-    .err-banner {
-      position: fixed;
-      inset: 16px;
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-      border-radius: 16px;
-      background: rgba(24, 14, 38, 0.94);
-      border: 1px solid rgba(255, 180, 180, 0.4);
-      font-size: 0.95rem;
-      line-height: 1.5;
-    }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
-  <div class="err-banner" id="errBanner"></div>
 
   <!-- Top-Left Greeting -->
-  <div class="greeting" id="greeting">
+  <div class="greeting">
     <div class="line1">Merry Christmas,</div>
     <div class="line2" id="greetName">Dear Friend!</div>
-    <div class="from" id="greetFrom">from Nishant Birje</div>
+    <div class="from">from Nishant Birje</div>
   </div>
 
   <!-- Top-Right Action Stack -->
-  <div class="top-actions" id="topActions">
+  <div class="top-actions">
     <button class="pill-btn" id="musicBtn">Music off</button>
     <button class="pill-btn" id="skyBtn">Night</button>
     <button class="pill-btn" id="fireworksBtn">Fireworks</button>
@@ -200,30 +183,19 @@
     <div class="joystick-knob" id="joystickKnob"></div>
   </div>
 
-  <!-- Bottom 4-Mode Bar (starts directly on Look) -->
-  <nav class="controls-bar" id="controlsBar">
+  <!-- Bottom 4-Mode Bar -->
+  <nav class="controls-bar">
     <button class="mode-btn active" data-mode="look">Look</button>
     <button class="mode-btn" data-mode="walk">Walk</button>
     <button class="mode-btn" data-mode="train">Train</button>
     <button class="mode-btn" data-mode="santa">Santa</button>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Only ONE reliable script needed (no OrbitControls addon!) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
-      const errBanner = document.getElementById("errBanner");
-      function showError(msg) {
-        errBanner.style.display = "flex";
-        errBanner.textContent = "Unable to load 3D village: " + msg;
-      }
-
-      if (typeof THREE === "undefined") {
-        showError("Three.js script did not load. Check your connection or try another browser.");
-        return;
-      }
-
-      // --- 1. Exclusive Sender + URL-Hash Recipient (#Name) ---
+      // --- 1. Personalization from URL Hash (#Name) ---
       const SENDER_NAME = "Nishant Birje";
       let recipientName = "Dear Friend";
 
@@ -255,18 +227,19 @@
         if (rawHash) {
           try {
             decoded = decodeURIComponent(rawHash).replace(/\+/g, " ").trim() || "Dear Friend";
-          } catch {
+          } catch (e) {
             decoded = rawHash;
           }
         }
         recipientName = decoded;
-        document.getElementById("greetName").textContent = `${recipientName}!`;
-        document.getElementById("greetFrom").textContent = `from ${SENDER_NAME}`;
-        document.title = `Merry Christmas, ${recipientName}!`;
+        document.getElementById("greetName").textContent = recipientName + "!";
+        document.title = "Merry Christmas, " + recipientName + "!";
         drawArchBanner();
       }
+      applyNames();
+      window.addEventListener("hashchange", applyNames);
 
-      // --- 2. Scene, Camera, Renderer ---
+      // --- 2. Fast Scene, Camera & Renderer ---
       const container = document.getElementById("canvas-container");
       const scene = new THREE.Scene();
 
@@ -277,71 +250,50 @@
       scene.background = twilightColor.clone();
       scene.fog = new THREE.FogExp2("#342652", 0.015);
 
-      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 220);
-      camera.position.set(0, 12.5, 25);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       container.appendChild(renderer.domElement);
 
-      const ControlsCtor = THREE.OrbitControls || (window.OrbitControls && window.OrbitControls);
-      const controls = ControlsCtor ? new ControlsCtor(camera, renderer.domElement) : null;
-      if (controls) {
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.05;
-        controls.maxPolarAngle = Math.PI / 2 - 0.05;
-        controls.minDistance = 5;
-        controls.maxDistance = 42;
-        controls.target.set(0, 2.5, 0);
-        controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.55;
-      }
-
       // --- 3. Lighting ---
-      scene.add(new THREE.HemisphereLight("#d8c8ff", "#3a2d4f", 0.85));
+      scene.add(new THREE.HemisphereLight("#e0d2ff", "#3a2d4f", 0.95));
       const dirLight = new THREE.DirectionalLight("#ffe8d6", 0.85);
       dirLight.position.set(18, 28, 16);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.set(1024, 1024);
       scene.add(dirLight);
 
       // --- 4. Snowy Ground + Cobblestone Plaza ---
       const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(75, 64),
-        new THREE.MeshStandardMaterial({ color: "#e6dff2", roughness: 0.92 })
+        new THREE.CircleGeometry(70, 48),
+        new THREE.MeshStandardMaterial({ color: "#e6dff2", roughness: 0.95 })
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
       scene.add(ground);
 
       const cobbleCanvas = document.createElement("canvas");
-      cobbleCanvas.width = 256;
-      cobbleCanvas.height = 256;
+      cobbleCanvas.width = 128;
+      cobbleCanvas.height = 128;
       const cctx = cobbleCanvas.getContext("2d");
       cctx.fillStyle = "#c9a8b8";
-      cctx.fillRect(0, 0, 256, 256);
-      for (let y = 0; y < 256; y += 22) {
-        for (let x = 0; x < 256; x += 28) {
+      cctx.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 128; y += 16) {
+        for (let x = 0; x < 128; x += 20) {
           cctx.fillStyle = Math.random() > 0.5 ? "#ebd8d8" : "#dfc2cc";
           cctx.beginPath();
-          cctx.ellipse(x + (y % 44 === 0 ? 14 : 0), y + 10, 11, 8, 0, 0, Math.PI * 2);
+          cctx.ellipse(x + (y % 32 === 0 ? 10 : 0), y + 8, 8, 6, 0, 0, Math.PI * 2);
           cctx.fill();
         }
       }
       const cobbleTex = new THREE.CanvasTexture(cobbleCanvas);
       cobbleTex.wrapS = cobbleTex.wrapT = THREE.RepeatWrapping;
-      cobbleTex.repeat.set(7, 7);
+      cobbleTex.repeat.set(6, 6);
 
       const plaza = new THREE.Mesh(
-        new THREE.CircleGeometry(10.2, 48),
-        new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.85 })
+        new THREE.CircleGeometry(10.2, 40),
+        new THREE.MeshStandardMaterial({ map: cobbleTex, roughness: 0.9 })
       );
       plaza.rotation.x = -Math.PI / 2;
       plaza.position.y = 0.03;
-      plaza.receiveShadow = true;
       scene.add(plaza);
 
       const walkway = new THREE.Mesh(
@@ -354,18 +306,17 @@
 
       // --- 5. Distant Mountains ---
       const mountainMat = new THREE.MeshStandardMaterial({ color: "#3d2f5e", roughness: 0.95, flatShading: true });
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const dist = 46 + (i % 3) * 6;
-        const h = 16 + (i % 4) * 7;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const dist = 44 + (i % 3) * 5;
+        const h = 16 + (i % 4) * 6;
         const r = 11 + (i % 3) * 4;
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), mountainMat);
         m.position.set(Math.cos(a) * dist, h / 2 - 1, Math.sin(a) * dist);
-        m.rotation.y = Math.random() * Math.PI;
         scene.add(m);
       }
 
-      // --- 6. Central Giant Christmas Tree ---
+      // --- 6. Giant Central Christmas Tree ---
       const treeGroup = new THREE.Group();
       const trunk = new THREE.Mesh(
         new THREE.CylinderGeometry(0.45, 0.7, 2.0, 8),
@@ -381,19 +332,18 @@
         { r: 2.2, h: 2.8, y: 6.9 },
         { r: 1.4, h: 2.2, y: 8.5 }
       ].forEach((t) => {
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 10), treeLeafMat);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(t.r, t.h, 9), treeLeafMat);
         cone.position.y = t.y;
-        cone.castShadow = true;
         treeGroup.add(cone);
       });
 
       const bulbColors = ["#ffd97d", "#ff595e", "#7ae582", "#4cc9f0", "#ffffff"];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 36; i++) {
         const y = 2.0 + Math.random() * 7.0;
         const r = Math.max(0.4, (9.6 - y) * 0.44);
         const a = Math.random() * Math.PI * 2;
         const orb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.16, 8, 8),
+          new THREE.SphereGeometry(0.17, 6, 6),
           new THREE.MeshBasicMaterial({ color: bulbColors[i % bulbColors.length] })
         );
         orb.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
@@ -407,14 +357,14 @@
       star.position.y = 9.95;
       treeGroup.add(star);
 
-      const treeGlow = new THREE.PointLight("#ffd27d", 2.2, 20);
+      const treeGlow = new THREE.PointLight("#ffd27d", 1.8, 22);
       treeGlow.position.set(0, 6.2, 0);
       treeGroup.add(treeGlow);
 
       const giftColors = ["#d63a49", "#1e7a4c", "#3a6ea5", "#e8b931"];
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const d = 2.3 + (i % 2) * 0.7;
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2;
+        const d = 2.3 + (i % 2) * 0.65;
         const box = new THREE.Mesh(
           new THREE.BoxGeometry(0.65, 0.55 + (i % 2) * 0.25, 0.65),
           new THREE.MeshStandardMaterial({ color: giftColors[i % giftColors.length] })
@@ -443,28 +393,18 @@
           g.closePath();
           g.fill();
         }
-        const tex = new THREE.CanvasTexture(c);
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-        return tex;
+        return new THREE.CanvasTexture(c);
       }
 
       const archGroup = new THREE.Group();
       const poleMat = new THREE.MeshStandardMaterial({ map: createCandyStripeTex() });
       [-3.1, 3.1].forEach((px) => {
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 4.6, 12), poleMat);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 4.6, 10), poleMat);
         pole.position.set(px, 2.3, 9.6);
         archGroup.add(pole);
 
         const cap = new THREE.Mesh(
-          new THREE.SphereGeometry(0.32, 12, 12),
+          new THREE.SphereGeometry(0.32, 10, 10),
           new THREE.MeshStandardMaterial({ color: "#f4f8ff" })
         );
-        cap.position.set(px, 4.7, 9.6);
-        archGroup.add(cap);
-      });
-
-      const archCurve = new THREE.Mesh(
-        new THREE.TorusGeometry(3.2, 0.24, 10, 28, Math.PI),
-        new THREE.MeshStandardMaterial({ color: "#144d32" })
-      );
-      archCurve.position.set(0, 4.4, 9
+        cap.position.set(px,
